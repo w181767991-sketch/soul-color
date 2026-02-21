@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>灵魂色彩测试 · Soul Spectrum</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/ma-shan-zheng@5.0.3/400.min.css" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --deep:#080510;
+  --sf:rgba(255,255,255,0.035);
+  --sfh:rgba(255,255,255,0.07);
+  --bd:rgba(255,255,255,0.06);
+  --bda:rgba(180,160,255,0.4);
+  --tx:#ede6ff;
+  --txs:#a99cc7;
+  --txd:#6b5d85;
+  --ac:#b48eff;
+  --acg:#d4b8ff;
+  --r:18px;--rs:12px;
+  --e:cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  background:var(--deep);color:var(--tx);min-height:100vh;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  /* prevent pull-to-refresh on mobile */
+  overscroll-behavior-y:contain;
+}
+
+/* ═══ BG ═══ */
+canvas#cosmos{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);opacity:.12;pointer-events:none;z-index:0;animation:oF 25s ease-in-out infinite}
+.o1{width:700px;height:700px;background:#7c3aed;top:-250px;left:-150px}
+.o2{width:500px;height:500px;background:#ec4899;bottom:-200px;right:-100px;animation-delay:-8s}
+.o3{width:450px;height:450px;background:#3b82f6;top:50%;left:60%;animation-delay:-16s}
+@keyframes oF{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.06)}66%{transform:translate(-30px,40px) scale(.94)}}
+
+/* ═══ LAYOUT ═══ */
+.w{max-width:820px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+
+/* ═══ PAGE TRANSITION ═══ */
+.page{display:none;opacity:0;transition:opacity .4s var(--e)}
+.page.active{display:block}
+.page.visible{opacity:1}
+
+/* ═══ HOME ═══ */
+.hero{text-align:center;padding:70px 0 40px}
+.htag{
+  display:inline-block;padding:5px 16px;border:1px solid rgba(180,142,255,.3);
+  border-radius:30px;font-size:11px;color:var(--ac);letter-spacing:3px;
+  text-transform:uppercase;backdrop-filter:blur(8px);background:rgba(124,58,237,.08);
+  margin-bottom:24px;animation:fD .8s var(--e) both;
+}
+.hero h1{
+  font-family:'Ma Shan Zheng','STKaiti',cursive;
+  font-size:clamp(2.4rem,7vw,4.5rem);line-height:1.25;margin-bottom:20px;
+  background:linear-gradient(135deg,#c4b5fd,#f9a8d4,#93c5fd,#c4b5fd);
+  background-size:300% 300%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:rS 8s ease infinite, fU .9s var(--e) both;
+}
+@keyframes rS{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero>p{font-size:14px;color:var(--txs);max-width:500px;margin:0 auto 32px;line-height:1.85;animation:fU .9s var(--e) .15s both}
+
+.btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;animation:fU .9s var(--e) .3s both}
+.bgo{
+  padding:14px 44px;border:none;border-radius:50px;color:#fff;font-size:16px;font-weight:700;
+  cursor:pointer;position:relative;overflow:hidden;font-family:inherit;
+  background:linear-gradient(135deg,#7c3aed,#a855f7,#ec4899);background-size:200% 200%;
+  transition:all .35s var(--e);-webkit-tap-highlight-color:transparent;
+}
+.bgo::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);
+  background-size:250% 250%;animation:sh 4s ease infinite;
+}
+@keyframes sh{0%{background-position:-250% 0}100%{background-position:250% 0}}
+.bgo:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(124,58,237,.45)}
+.bgo:active{transform:scale(.97)}
+
+.bgh{
+  padding:14px 28px;background:transparent;border:1px solid rgba(180,142,255,.25);
+  border-radius:50px;color:var(--ac);font-size:14px;cursor:pointer;
+  transition:all .3s var(--e);font-family:inherit;display:flex;align-items:center;gap:7px;
+  backdrop-filter:blur(8px);-webkit-tap-highlight-color:transparent;
+}
+.bgh:hover{background:rgba(124,58,237,.1);border-color:var(--ac);transform:translateY(-2px)}
+
+/* Features */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:40px 0;animation:fU .9s var(--e) .45s both}
+.ft{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:24px 10px;text-align:center;transition:all .3s var(--e);backdrop-filter:blur(16px)}
+.ft:hover{background:var(--sfh);transform:translateY(-3px);border-color:var(--bda)}
+.fti{font-size:26px;margin-bottom:8px}.ft h3{font-size:12px;font-weight:500}
+
+/* Color preview - compact 2-row */
+.cprev{margin:32px 0 48px}
+.cprev>h2{text-align:center;font-family:'Ma Shan Zheng','STKaiti',cursive;font-size:24px;color:var(--acg);margin-bottom:22px}
+.cgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cit{
+  width:calc(33.3% - 8px);min-width:90px;padding:14px 8px;text-align:center;
+  background:var(--sf);border:1px solid var(--bd);border-radius:14px;
+  backdrop-filter:blur(16px);transition:all .3s var(--e);
+}
+.cit:hover{transform:translateY(-2px);border-color:var(--bda)}
+.csw{width:36px;height:36px;border-radius:50%;margin:0 auto 8px}
+.cit h4{font-size:12px;font-weight:500;white-space:nowrap}
+
+/* Info */
+.ibox{
+  background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);
+  padding:36px 28px;text-align:center;margin-bottom:32px;backdrop-filter:blur(16px);
+}
+.ibox h2{font-family:'Ma Shan Zheng','STKaiti',cursive;font-size:20px;color:var(--acg);margin-bottom:12px}
+.ibox p{color:var(--txs);line-height:1.8;font-size:13px;margin-bottom:14px}
+.tags{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.tag{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txs)}
+.dot{width:6px;height:6px;border-radius:50%}
+
+footer{text-align:center;padding:28px 0;color:var(--txd);font-size:11px;border-top:1px solid var(--bd)}
+.credit{font-size:10px;color:var(--txd);margin-top:4px;opacity:.6}
+
+/* ═══ QUIZ ═══ */
+.qh{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.qbk{background:none;border:none;color:var(--ac);font-size:13px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.qn{font-size:13px;font-weight:700;color:var(--ac)}
+
+.pt{width:100%;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;margin-bottom:32px}
+.pf{height:100%;border-radius:3px;position:relative;background:linear-gradient(90deg,#7c3aed,#a855f7,#ec4899);transition:width .5s var(--e)}
+.pf::after{content:'';position:absolute;right:0;top:-3px;width:11px;height:11px;background:#ec4899;border-radius:50%;box-shadow:0 0 14px rgba(236,72,153,.7)}
+
+.qc{
+  background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);
+  padding:36px 28px;backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,.3);
+  animation:sI .35s var(--e);
+}
+@keyframes sI{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+.qc h2{text-align:center;font-size:17px;font-weight:700;margin-bottom:28px;line-height:1.55}
+
+.opts{display:flex;flex-direction:column;gap:10px}
+.op{
+  display:flex;align-items:center;gap:12px;padding:14px 18px;
+  background:rgba(255,255,255,.015);border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--rs);color:var(--tx);font-size:14px;
+  cursor:pointer;transition:all .25s var(--e);font-family:inherit;text-align:left;width:100%;
+  -webkit-tap-highlight-color:transparent;
+}
+.op:hover{background:rgba(124,58,237,.07);border-color:rgba(124,58,237,.25);transform:translateX(3px)}
+.op.pk{background:rgba(124,58,237,.13);border-color:var(--ac);box-shadow:0 0 18px rgba(124,58,237,.12)}
+.od{
+  width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.18);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .25s var(--e);
+}
+.op.pk .od{border-color:var(--ac);background:var(--ac)}
+.op.pk .od::after{content:'';width:6px;height:6px;background:#fff;border-radius:50%}
+
+.qnav{display:flex;justify-content:center;margin-top:24px}
+.bbk{
+  padding:9px 22px;background:transparent;border:1px solid rgba(255,255,255,.08);
+  border-radius:50px;color:var(--txs);font-size:12px;cursor:pointer;
+  transition:all .25s var(--e);font-family:inherit;-webkit-tap-highlight-color:transparent;
+}
+.bbk:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+
+/* ═══ LOADING ═══ */
+.ldp{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center}
+.ldo{
+  width:100px;height:100px;border-radius:50%;position:relative;margin-bottom:32px;
+  background:radial-gradient(circle at 35% 35%,var(--ac),#4c1d95);
+  animation:ldP 2s ease-in-out infinite;
+}
+.ldo::before{content:'';position:absolute;inset:-10px;border-radius:50%;border:2px solid transparent;border-top-color:var(--ac);animation:sp 1.4s linear infinite}
+.ldo::after{content:'';position:absolute;inset:-20px;border-radius:50%;border:1px solid transparent;border-bottom-color:#f472b6;animation:sp 2.2s linear infinite reverse}
+@keyframes ldP{0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(124,58,237,.35)}50%{transform:scale(1.07);box-shadow:0 0 70px rgba(124,58,237,.55)}}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ldp h2{font-family:'Ma Shan Zheng','STKaiti',cursive;font-size:20px;color:var(--acg);margin-bottom:8px}
+.ldp p{color:var(--txd);font-size:13px}
+.ld-dots{margin-top:12px}
+.ld-dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ac);margin:0 3px;animation:ldDot 1.4s ease-in-out infinite}
+.ld-dots span:nth-child(2){animation-delay:.2s}
+.ld-dots span:nth-child(3){animation-delay:.4s}
+@keyframes ldDot{0%,80%,100%{transform:scale(.4);opacity:.3}40%{transform:scale(1);opacity:1}}
+
+/* ═══ RESULT ═══ */
+.rtop{text-align:center;padding:50px 0 20px}
+.rbadge{
+  display:inline-block;padding:5px 20px;border-radius:28px;font-size:12px;font-weight:700;
+  letter-spacing:3px;margin-bottom:12px;border:1px solid var(--ac);
+  background:rgba(124,58,237,.12);color:var(--acg);
+}
+.rtop h1{
+  font-family:'Ma Shan Zheng','STKaiti',cursive;font-size:clamp(1.8rem,5vw,3.2rem);margin-bottom:8px;
+}
+.rtop .sub{font-size:16px;color:var(--txs)}
+
+/* Ring chart */
+.ring-wrap{display:flex;justify-content:center;margin:24px 0 32px}
+.ring-box{position:relative;width:200px;height:200px}
+.ring-box canvas{width:200px;height:200px}
+.ring-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.ring-emoji{font-size:36px}
+.ring-pct{font-size:22px;font-weight:900;margin-top:2px}
+.ring-label{font-size:11px;color:var(--txd);margin-top:2px}
+
+.rc{
+  background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);
+  padding:28px 24px;margin-bottom:16px;backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,.25);
+}
+.rc h3{font-size:16px;margin-bottom:12px;color:var(--acg);display:flex;align-items:center;gap:8px}
+.rc p{color:var(--txs);line-height:1.85;font-size:13px}
+
+/* Spectrum bars */
+.dg{margin-bottom:18px}.dg:last-child{margin-bottom:0}
+.dl{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px}
+.dlf,.dlr{color:var(--txs)}.dlon{color:var(--acg);font-weight:700}
+.dt{height:6px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.df{height:100%;border-radius:3px;transition:width 1.2s var(--e)}
+
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ti{padding:10px 12px;background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.12);border-radius:var(--rs);font-size:12px;text-align:center}
+
+.cpr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cp{padding:14px 10px;background:rgba(255,255,255,.02);border:1px solid var(--bd);border-radius:var(--rs);text-align:center}
+.cp b{display:block;font-size:14px;color:var(--acg);margin-bottom:2px}
+.cp span{font-size:10px;color:var(--txd)}
+
+/* Share card */
+.share-section{margin:28px 0}
+.share-section h3{text-align:center;font-size:15px;color:var(--acg);margin-bottom:16px}
+#shareCard{
+  width:100%;max-width:420px;margin:0 auto;border-radius:var(--r);overflow:hidden;
+  display:block;
+}
+.share-tip{text-align:center;font-size:11px;color:var(--txd);margin-top:10px}
+
+.racts{display:flex;justify-content:center;gap:12px;margin:28px 0;flex-wrap:wrap}
+
+/* ═══ HISTORY ═══ */
+.hh{display:flex;justify-content:space-between;align-items:center;padding:24px 0 16px}
+.hh h2{font-family:'Ma Shan Zheng','STKaiti',cursive;font-size:20px;color:var(--acg)}
+.hl{margin-bottom:32px}
+.hi{
+  background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);
+  padding:18px 20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
+  backdrop-filter:blur(16px);transition:all .25s var(--e);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.hi:hover{background:var(--sfh);border-color:var(--bda)}
+.hin h3{font-size:14px;margin-bottom:2px}.hin p{font-size:11px;color:var(--txd)}
+.hit{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid var(--bd)}
+.eh{text-align:center;padding:60px 0;color:var(--txd)}
+.ehi{font-size:38px;margin-bottom:12px}
+
+.clr-btn{background:none;border:1px solid rgba(239,68,68,.3);color:#f87171;font-size:11px;padding:6px 14px;border-radius:20px;cursor:pointer;font-family:inherit;transition:all .2s}
+.clr-btn:hover{background:rgba(239,68,68,.1)}
+
+/* ═══ ANIM ═══ */
+@keyframes fD{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fU{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:640px){
+  .feats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .ft{padding:18px 8px}
+  .qc{padding:28px 18px}
+  .rc{padding:22px 18px}
+  .tg{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:50px 0 30px}
+  .hero h1{font-size:2.2rem}
+}
+</style>
+</head>
+<body>
+
+<canvas id="cosmos"></canvas>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<!-- ═══ HOME ═══ -->
+<div class="page active visible" id="pgHome">
+<div class="w">
+  <div class="hero">
+    <div class="htag">Soul Spectrum</div>
+    <h1>你的灵魂是什么颜色？</h1>
+    <p>每个灵魂都散发着独特的色彩光芒。通过30道深入内心的情境题目，解读你潜意识中的色彩频率，揭示灵魂深处最真实的颜色密码。</p>
+    <div class="btns">
+      <button class="bgo" onclick="startQuiz()">✦ 开始探索</button>
+      <button class="bgh" onclick="navTo('pgHist')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        历史记录
+      </button>
+    </div>
+  </div>
+
+  <div class="feats">
+    <div class="ft"><div class="fti">🔮</div><h3>深层潜意识探测</h3></div>
+    <div class="ft"><div class="fti">🌈</div><h3>8种灵魂色彩</h3></div>
+    <div class="ft"><div class="fti">💎</div><h3>性格特质解析</h3></div>
+    <div class="ft"><div class="fti">✨</div><h3>色彩共鸣配对</h3></div>
+  </div>
+
+  <div class="cprev">
+    <h2>八种灵魂色彩</h2>
+    <div class="cgrid" id="cgrid"></div>
+  </div>
+
+  <div class="ibox">
+    <h2>测试说明</h2>
+    <p>30道精心设计的情境题目，从情感倾向、社交风格、思维模式、内心渴望四个维度全面扫描你的灵魂色彩频率。测试约需5分钟，请跟随直觉选择。</p>
+    <div class="tags">
+      <span class="tag"><span class="dot" style="background:#8B5CF6"></span>情感共鸣</span>
+      <span class="tag"><span class="dot" style="background:#F59E0B"></span>潜意识探索</span>
+      <span class="tag"><span class="dot" style="background:#EC4899"></span>色彩解码</span>
+    </div>
+  </div>
+  <footer>© 2025 Soul Spectrum · 灵魂色彩测试<div class="credit">— 测试仅供娱乐参考 —</div></footer>
+</div>
+</div>
+
+<!-- ═══ QUIZ ═══ -->
+<div class="page" id="pgQuiz">
+<div class="w">
+  <div class="qh">
+    <button class="qbk" onclick="navTo('pgHome')">← 返回主页</button>
+    <span class="qn" id="qNum"></span>
+  </div>
+  <div class="pt"><div class="pf" id="pf" style="width:3%"></div></div>
+  <div id="qArea"></div>
+  <div class="qnav" id="qNav" style="display:none">
+    <button class="bbk" onclick="prevQ()">‹ 上一题</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ LOADING ═══ -->
+<div class="page" id="pgLoad">
+<div class="w">
+  <div class="ldp">
+    <div class="ldo"></div>
+    <h2>正在解读你的灵魂色彩…</h2>
+    <p>星光正在汇聚</p>
+    <div class="ld-dots"><span></span><span></span><span></span></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ RESULT ═══ -->
+<div class="page" id="pgResult"><div class="w" id="resC"></div></div>
+
+<!-- ═══ HISTORY ═══ -->
+<div class="page" id="pgHist">
+<div class="w">
+  <div class="hh">
+    <h2>历史记录</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="clr-btn" onclick="clearHist()">清空记录</button>
+      <button class="qbk" onclick="navTo('pgHome')">← 返回</button>
+    </div>
+  </div>
+  <div id="hList" class="hl"></div>
+</div>
+</div>
+
+<script>
+// ═══ STAR CANVAS ═══
+(function(){
+  const c=document.getElementById('cosmos'),x=c.getContext('2d');let stars=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;init()}
+  function init(){stars=[];for(let i=0;i<160;i++)stars.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.1+.3,a:Math.random(),s:Math.random()*.002+.0005,d:Math.random()>.5?1:-1})}
+  function draw(){x.clearRect(0,0,c.width,c.height);stars.forEach(s=>{s.a+=s.s*s.d;if(s.a>=1||s.a<=0)s.d*=-1;x.beginPath();x.arc(s.x,s.y,s.r,0,Math.PI*2);x.fillStyle=`rgba(220,210,255,${s.a*.5})`;x.fill()});requestAnimationFrame(draw)}
+  resize();draw();addEventListener('resize',resize)
+})();
+
+// ═══ QUESTIONS ═══
+const Q=[
+{q:"深夜独处时，你最常做的事情是？",o:[
+  {t:"仰望星空，思考宇宙与人生",c:{purple:3,blue:1}},
+  {t:"听音乐，沉浸在情感世界里",c:{aurora:2,pink:2}},
+  {t:"规划明天的行动计划",c:{gold:2,red:2}},
+  {t:"翻看朋友的动态，想念某个人",c:{green:2,orange:2}}
+]},
+{q:"如果你的情绪是一种天气，今天最像什么？",o:[
+  {t:"平静的月夜，清冷而澄澈",c:{silver:3,blue:1}},
+  {t:"绚烂的晚霞，温暖又有些感伤",c:{orange:2,pink:2}},
+  {t:"雷雨前的闷热，蓄势待发",c:{red:3,gold:1}},
+  {t:"晴朗的微风天，轻松自在",c:{green:2,aurora:2}}
+]},
+{q:"朋友遇到困难向你求助，你的第一反应是？",o:[
+  {t:"先帮TA分析问题的本质原因",c:{blue:3,purple:1}},
+  {t:"先给一个温暖的拥抱再说",c:{pink:3,green:1}},
+  {t:"立刻帮TA想解决方案并行动",c:{red:2,gold:2}},
+  {t:"陪在TA身边，安静倾听",c:{silver:2,green:2}}
+]},
+{q:"选择一种你最想拥有的超能力：",o:[
+  {t:"读心术——洞悉所有人的想法",c:{purple:2,silver:2}},
+  {t:"时间倒流——回到珍贵的瞬间",c:{blue:3,pink:1}},
+  {t:"瞬间移动——自由去任何地方",c:{orange:3,aurora:1}},
+  {t:"治愈之力——修复所有伤痛",c:{green:3,gold:1}}
+]},
+{q:"你更享受哪种旅行方式？",o:[
+  {t:"独自背包旅行，与自己对话",c:{blue:3,silver:1}},
+  {t:"和最亲密的人一起慢旅行",c:{pink:2,green:2}},
+  {t:"挑战极限运动和探险",c:{red:3,orange:1}},
+  {t:"在异国街头随意漫步探索",c:{aurora:3,gold:1}}
+]},
+{q:"你在一个空白画布前，会先画什么？",o:[
+  {t:"一片深邃的星空",c:{purple:3,blue:1}},
+  {t:"一朵正在绽放的花",c:{green:2,pink:2}},
+  {t:"抽象的线条和色块",c:{aurora:2,orange:2}},
+  {t:"一座发光的灯塔",c:{gold:3,silver:1}}
+]},
+{q:"别人最常用哪个词形容你？",o:[
+  {t:"神秘——总让人猜不透",c:{silver:3,purple:1}},
+  {t:"温暖——像冬天的暖阳",c:{gold:2,pink:2}},
+  {t:"有趣——和你在一起不无聊",c:{orange:3,aurora:1}},
+  {t:"可靠——值得信赖的存在",c:{blue:2,red:2}}
+]},
+{q:"你最害怕失去的是什么？",o:[
+  {t:"自由——不想被任何事物束缚",c:{aurora:3,orange:1}},
+  {t:"爱的人——感情是我的命脉",c:{pink:3,gold:1}},
+  {t:"自我——害怕迷失真正的自己",c:{purple:2,silver:2}},
+  {t:"梦想——没有目标就没有意义",c:{red:2,gold:2}}
+]},
+{q:"你在人群中通常扮演什么角色？",o:[
+  {t:"观察者——默默看透一切",c:{silver:3,blue:1}},
+  {t:"调和者——让大家和睦相处",c:{green:3,pink:1}},
+  {t:"发起者——带动气氛的那个人",c:{gold:2,orange:2}},
+  {t:"倾听者——大家都爱向我倾诉",c:{purple:2,blue:2}}
+]},
+{q:"如果生命只剩最后一天，你会？",o:[
+  {t:"去一个没去过的地方看日出",c:{orange:3,aurora:1}},
+  {t:"和最爱的人待在一起",c:{pink:2,green:2}},
+  {t:"把想说的话全都写下来",c:{purple:3,blue:1}},
+  {t:"完成一件一直想做却没做的事",c:{red:3,gold:1}}
+]},
+{q:"雨天时你最喜欢做什么？",o:[
+  {t:"窝在被窝里看书或发呆",c:{blue:3,silver:1}},
+  {t:"煮一杯热饮，望着窗外出神",c:{purple:2,pink:2}},
+  {t:"约朋友来家里聚会",c:{gold:3,orange:1}},
+  {t:"穿上雨衣出去淋雨散步",c:{red:3,aurora:1}}
+]},
+{q:"你更容易被哪种音乐打动？",o:[
+  {t:"空灵缥缈的氛围电子乐",c:{aurora:3,purple:1}},
+  {t:"催人泪下的钢琴曲",c:{silver:2,pink:2}},
+  {t:"激昂澎湃的摇滚乐",c:{red:2,orange:2}},
+  {t:"温馨治愈的民谣",c:{green:3,gold:1}}
+]},
+{q:"你觉得人生最重要的是什么？",o:[
+  {t:"内心的平静与智慧",c:{silver:3,blue:1}},
+  {t:"爱与被爱的能力",c:{pink:3,green:1}},
+  {t:"自由地做自己",c:{aurora:2,purple:2}},
+  {t:"留下有意义的成就",c:{gold:3,red:1}}
+]},
+{q:"你更容易在什么时候流泪？",o:[
+  {t:"看到令人感动的故事或电影",c:{pink:2,blue:2}},
+  {t:"独处时突然涌上的孤独感",c:{purple:3,silver:1}},
+  {t:"为别人的遭遇感到不公",c:{red:2,gold:2}},
+  {t:"大自然的美景让我震撼落泪",c:{green:2,aurora:2}}
+]},
+{q:"如果你是一种饮品，你觉得自己是？",o:[
+  {t:"手冲黑咖啡——苦涩中有层次",c:{blue:3,silver:1}},
+  {t:"一杯热可可——甜蜜温暖",c:{gold:2,pink:2}},
+  {t:"一杯烈酒——浓烈且上头",c:{red:3,orange:1}},
+  {t:"一杯花果茶——清新自然",c:{green:2,aurora:2}}
+]},
+{q:"选一个你最想居住的地方：",o:[
+  {t:"山间的古老木屋，远离尘嚣",c:{silver:2,purple:2}},
+  {t:"海边的小镇，听着浪声入眠",c:{blue:2,green:2}},
+  {t:"繁华都市的顶层公寓",c:{gold:3,red:1}},
+  {t:"开满鲜花的乡间小院",c:{orange:3,pink:1}}
+]},
+{q:"你对「成功」的定义最接近哪个？",o:[
+  {t:"找到生命的意义和智慧",c:{purple:3,blue:1}},
+  {t:"身边有爱我的人和我爱的人",c:{green:3,pink:1}},
+  {t:"实现自己设定的每一个目标",c:{gold:2,red:2}},
+  {t:"体验丰富多彩的人生",c:{orange:3,aurora:1}}
+]},
+{q:"面对未知的挑战，你的内心状态是？",o:[
+  {t:"冷静分析，理性应对",c:{blue:3,silver:1}},
+  {t:"有些紧张，但相信一切会好的",c:{green:2,pink:2}},
+  {t:"兴奋！越未知越想去探索",c:{orange:2,red:2}},
+  {t:"直觉告诉我该怎么做",c:{aurora:3,purple:1}}
+]},
+{q:"你最珍视的童年回忆场景是？",o:[
+  {t:"夏夜在院子里数星星",c:{purple:2,silver:2}},
+  {t:"和家人围坐在一起吃饭",c:{pink:2,gold:2}},
+  {t:"在田野或山里自由奔跑",c:{orange:3,green:1}},
+  {t:"第一次独立完成某件事的自豪",c:{red:3,blue:1}}
+]},
+{q:"你希望别人记住你的是什么？",o:[
+  {t:"我的思想和见解",c:{purple:2,blue:2}},
+  {t:"我给过别人的温暖和爱",c:{pink:3,green:1}},
+  {t:"我做过的那些了不起的事",c:{gold:2,red:2}},
+  {t:"我这个人本身的独特存在",c:{aurora:3,silver:1}}
+]},
+{q:"当你感到压力很大时，你会？",o:[
+  {t:"一个人待着，让思绪自然流动",c:{blue:3,purple:1}},
+  {t:"找亲近的人聊聊，获得安慰",c:{pink:2,green:2}},
+  {t:"运动或做些消耗体力的事",c:{red:3,orange:1}},
+  {t:"做一些创造性的事来转移注意",c:{aurora:2,gold:2}}
+]},
+{q:"你更愿意成为哪种自然现象？",o:[
+  {t:"北极光——神秘而绚烂",c:{aurora:3,purple:1}},
+  {t:"春天的第一缕阳光——温暖希望",c:{gold:3,orange:1}},
+  {t:"深海中的暗流——沉静而强大",c:{silver:3,blue:1}},
+  {t:"盛开的樱花雨——浪漫短暂",c:{pink:3,red:1}}
+]},
+{q:"选一本你最想读的书：",o:[
+  {t:"一本关于宇宙奥秘的科普书",c:{purple:2,blue:2}},
+  {t:"一部催泪的爱情小说",c:{pink:2,silver:2}},
+  {t:"一本改变思维的商业传记",c:{gold:3,red:1}},
+  {t:"一本背包客的环球旅行日记",c:{orange:3,aurora:1}}
+]},
+{q:"你觉得最能代表「勇气」的是？",o:[
+  {t:"敢于面对内心最深的恐惧",c:{silver:3,purple:1}},
+  {t:"为了保护爱的人不顾一切",c:{red:3,pink:1}},
+  {t:"在所有人反对时坚持自己",c:{gold:2,aurora:2}},
+  {t:"放弃安全的生活去追逐梦想",c:{orange:3,green:1}}
+]},
+{q:"你和陌生人相处的方式通常是？",o:[
+  {t:"先观察，确认安全后慢慢靠近",c:{silver:2,blue:2}},
+  {t:"微笑示好，主动找话题",c:{gold:3,pink:1}},
+  {t:"看缘分，有趣就聊不有趣就走",c:{aurora:2,orange:2}},
+  {t:"真诚倾听，让对方先打开心扉",c:{green:3,purple:1}}
+]},
+{q:"深夜辗转难眠时，你脑中浮现的是？",o:[
+  {t:"对某个深层问题的反复思考",c:{purple:3,silver:1}},
+  {t:"某个人的脸和某段对话的回忆",c:{pink:2,blue:2}},
+  {t:"明天要做的事和未来的计划",c:{gold:2,red:2}},
+  {t:"天马行空的想象和创意灵感",c:{aurora:3,orange:1}}
+]},
+{q:"如果你能给全世界一个礼物，那会是？",o:[
+  {t:"智慧——让每个人看清真相",c:{blue:3,silver:1}},
+  {t:"爱——让世界不再有孤独",c:{green:3,purple:1}},
+  {t:"勇气——让每个人敢于追梦",c:{red:3,gold:1}},
+  {t:"自由——打破所有束缚",c:{aurora:2,orange:2}}
+]},
+{q:"你觉得自己内心深处最像哪种动物？",o:[
+  {t:"猫头鹰——夜间的智者",c:{purple:2,silver:2}},
+  {t:"天鹅——优雅且深情",c:{blue:3,pink:1}},
+  {t:"狼——独立而忠诚",c:{red:2,green:2}},
+  {t:"蝴蝶——美丽而自由",c:{orange:2,aurora:2}}
+]},
+{q:"在你心中，「幸福」是什么颜色的？",o:[
+  {t:"金色的——像阳光洒在脸上",c:{gold:3,orange:1}},
+  {t:"粉色的——像被柔软的爱包围",c:{pink:3,aurora:1}},
+  {t:"透明的——纯粹到没有任何杂质",c:{silver:3,blue:1}},
+  {t:"绿色的——安宁、生长、生生不息",c:{green:3,red:1}}
+]},
+{q:"最后一题：此刻闭上眼睛，你看到了什么？",o:[
+  {t:"一片浩瀚无际的星空",c:{purple:2,blue:2}},
+  {t:"一束温暖柔和的光芒",c:{gold:2,orange:2}},
+  {t:"一团跳动的火焰",c:{red:3,aurora:1}},
+  {t:"一片安静的森林或海洋",c:{green:2,silver:2}}
+]}
+];
+
+// ═══ COLOR RESULTS ═══
+const CR={
+  purple:{name:"星辰紫",em:"🔮",ti:"神秘的灵魂守望者",
+    co:"#8B5CF6",gr:"linear-gradient(135deg,#7c3aed,#a78bfa)",
+    gw:"rgba(139,92,246,.4)",gw2:"rgba(139,92,246,.15)",
+    desc:"你的灵魂散发着深邃的紫色光芒，如同夜空中最神秘的星云。你拥有超凡的直觉力和洞察力，总能看到别人看不到的本质。你热爱思考生命的深层意义，对灵性世界充满好奇。在人群中你可能显得安静，但你的内心宇宙比任何人都辽阔。",
+    tr:["直觉敏锐","思想深邃","独立自主","追求真理","神秘气质","哲学思维"],
+    cp:[{n:"深海蓝",d:"灵魂共振"},{n:"月光银",d:"思想碰撞"},{n:"极光彩",d:"互补共生"}]},
+  blue:{name:"深海蓝",em:"🌊",ti:"宁静的深邃思考者",
+    co:"#3B82F6",gr:"linear-gradient(135deg,#2563eb,#60a5fa)",
+    gw:"rgba(59,130,246,.4)",gw2:"rgba(59,130,246,.15)",
+    desc:"你的灵魂像深海一般，平静的表面下蕴含着无穷的力量与深度。你是天生的思考者和分析者，善于用理性的方式理解世界。你追求内心的平静，不喜欢不必要的喧嚣。你的忠诚和可靠让身边的人感到安心，如同暗夜中永远亮着的灯塔。",
+    tr:["理性冷静","忠诚可靠","追求深度","内心丰富","善于分析","情绪稳定"],
+    cp:[{n:"星辰紫",d:"心灵共鸣"},{n:"翡翠绿",d:"相互治愈"},{n:"月光银",d:"静谧和谐"}]},
+  pink:{name:"晚霞粉",em:"🌸",ti:"温柔的浪漫共情者",
+    co:"#EC4899",gr:"linear-gradient(135deg,#db2777,#f9a8d4)",
+    gw:"rgba(236,72,153,.4)",gw2:"rgba(236,72,153,.15)",
+    desc:"你的灵魂像晚霞般温柔绚烂，天生拥有感知他人情绪的天赋。你相信爱是世界上最强大的力量，你的存在本身就能让周围的人感到温暖。你拥有丰富的内心世界和细腻的感受力，浪漫和诗意是你生命的底色。",
+    tr:["共情力强","温柔体贴","浪漫细腻","富有爱心","感性直觉","情感丰沛"],
+    cp:[{n:"翡翠绿",d:"温柔治愈"},{n:"烈阳金",d:"互补吸引"},{n:"星辰紫",d:"灵魂相惜"}]},
+  gold:{name:"烈阳金",em:"☀️",ti:"热情的领袖开拓者",
+    co:"#F59E0B",gr:"linear-gradient(135deg,#d97706,#fbbf24)",
+    gw:"rgba(245,158,11,.4)",gw2:"rgba(245,158,11,.15)",
+    desc:"你的灵魂像正午的太阳一样炽热光耀。你天生具有领导魅力和感染力，走到哪里都能成为焦点。你有远大的理想和坚定的信念，善于激励和带领他人。你相信人生应该活得精彩而有意义，每一天都在朝着目标全力奔跑。",
+    tr:["领导魅力","目标坚定","热情洋溢","责任心强","善于激励","积极乐观"],
+    cp:[{n:"赤焰红",d:"并肩战斗"},{n:"晚霞粉",d:"柔化力量"},{n:"琥珀橙",d:"能量共振"}]},
+  green:{name:"翡翠绿",em:"🌿",ti:"和谐的治愈守护者",
+    co:"#10B981",gr:"linear-gradient(135deg,#059669,#34d399)",
+    gw:"rgba(16,185,129,.4)",gw2:"rgba(16,185,129,.15)",
+    desc:"你的灵魂散发着清新的绿色光芒，像一片生机盎然的森林。你天生具有治愈他人的能力，你的存在让周围的人感到平静和安心。你重视和谐的人际关系，善于倾听和理解。你相信成长是生命最美的过程。",
+    tr:["治愈力强","善于倾听","包容大度","重视和谐","自然亲和","稳定温暖"],
+    cp:[{n:"晚霞粉",d:"温情守护"},{n:"深海蓝",d:"安静陪伴"},{n:"月光银",d:"默契共处"}]},
+  red:{name:"赤焰红",em:"🔥",ti:"激情的勇气行动者",
+    co:"#EF4444",gr:"linear-gradient(135deg,#dc2626,#f87171)",
+    gw:"rgba(239,68,68,.4)",gw2:"rgba(239,68,68,.15)",
+    desc:"你的灵魂像燃烧的火焰，充满了无畏的勇气和炽热的激情。你是天生的行动派，看准目标就全力以赴，绝不退缩。你的能量和感染力极强，能在任何逆境中点燃希望。你的人生信条是：与其等待，不如创造。",
+    tr:["勇气非凡","行动力强","热情真诚","意志坚强","保护欲强","敢于挑战"],
+    cp:[{n:"烈阳金",d:"强强联合"},{n:"琥珀橙",d:"激情共燃"},{n:"翡翠绿",d:"刚柔并济"}]},
+  silver:{name:"月光银",em:"🌙",ti:"纯粹的洞察观察者",
+    co:"#D4D4D8",gr:"linear-gradient(135deg,#a1a1aa,#f4f4f5)",
+    gw:"rgba(212,212,216,.3)",gw2:"rgba(212,212,216,.1)",
+    desc:"你的灵魂如月光般清澈纯粹，散发着宁静而深远的银色光辉。你是天生的观察者，拥有超凡的洞察力和判断力。你不需要喧嚣来证明自己，力量来自于内心的笃定与清醒。你的存在如同暗夜中的明月——不耀眼，却能照亮方向。",
+    tr:["洞察力强","冷静客观","独立清醒","追求本质","品味独特","内心坚定"],
+    cp:[{n:"星辰紫",d:"智识碰撞"},{n:"深海蓝",d:"宁静共处"},{n:"翡翠绿",d:"互相滋养"}]},
+  orange:{name:"琥珀橙",em:"🧡",ti:"活力的创造冒险者",
+    co:"#FB923C",gr:"linear-gradient(135deg,#ea580c,#fdba74)",
+    gw:"rgba(251,146,60,.4)",gw2:"rgba(251,146,60,.15)",
+    desc:"你的灵魂像琥珀一样温暖而明亮，散发着活力四射的橙色光芒。你是天生的冒险家和创造者，对新鲜事物永远充满好奇。你的乐观和幽默感极具感染力，能让任何沉闷的场合变得生动。你相信人生就是要多去体验。",
+    tr:["充满活力","创造力强","乐观幽默","好奇心旺","适应力强","享受当下"],
+    cp:[{n:"赤焰红",d:"冒险搭档"},{n:"极光彩",d:"创意碰撞"},{n:"烈阳金",d:"能量加倍"}]},
+  aurora:{name:"极光彩",em:"🌌",ti:"多元的自由梦想家",
+    co:"#A78BFA",gr:"linear-gradient(135deg,#a78bfa,#f9a8d4,#67e8f9)",
+    gw:"rgba(167,139,250,.4)",gw2:"rgba(167,139,250,.15)",
+    desc:"你的灵魂像极光一样变幻莫测、绚丽多彩——无法被任何单一颜色定义。你拥有无限的想象力和创造力，思维方式打破常规，总能看到别人看不到的可能性。你追求绝对的自由和自我表达，你就是你自己最好的作品。",
+    tr:["想象丰富","特立独行","创意无限","追求自由","灵感敏锐","不可定义"],
+    cp:[{n:"星辰紫",d:"灵感激荡"},{n:"琥珀橙",d:"自由共舞"},{n:"月光银",d:"相互启发"}]}
+};
+
+// ═══ INIT HOME COLOR SWATCHES ═══
+(function(){
+  const keys=Object.keys(CR);
+  const mk=arr=>arr.map(k=>{
+    const c=CR[k];
+    return `<div class="cit"><div class="csw" style="background:${c.gr}"></div><h4>${c.em} ${c.name}</h4></div>`;
+  }).join('');
+  document.getElementById('cgrid').innerHTML=mk(keys);
+})();
+
+// ═══ STATE ═══
+let cur=0,ans=[],busy=false;
+
+// ═══ PAGE NAV with transition ═══
+function navTo(id){
+  const old=document.querySelector('.page.active');
+  if(old){
+    old.classList.remove('visible');
+    setTimeout(()=>{
+      old.classList.remove('active');
+      const pg=document.getElementById(id);
+      pg.classList.add('active');
+      requestAnimationFrame(()=>{
+        pg.classList.add('visible');
+        window.scrollTo({top:0,behavior:'instant'});
+      });
+      if(id==='pgHist') renderHist();
+    },300);
+  } else {
+    const pg=document.getElementById(id);
+    pg.classList.add('active');
+    requestAnimationFrame(()=>pg.classList.add('visible'));
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+}
+
+// ═══ QUIZ ═══
+function startQuiz(){cur=0;ans=[];busy=false;navTo('pgQuiz');setTimeout(renderQ,350)}
+
+function renderQ(){
+  const q=Q[cur];
+  const pct=((cur)/Q.length*100).toFixed(1);
+  document.getElementById('qNum').textContent=`第 ${cur+1} 题 / 共 ${Q.length} 题`;
+  document.getElementById('pf').style.width=Math.max(3,pct)+'%';
+
+  let h=`<div class="qc"><h2>${q.q}</h2><div class="opts">`;
+  q.o.forEach((o,i)=>{
+    const pk=ans[cur]===i?'pk':'';
+    h+=`<button class="op ${pk}" onclick="pick(${i})"><span class="od"></span>${o.t}</button>`;
+  });
+  h+=`</div></div>`;
+  document.getElementById('qArea').innerHTML=h;
+  document.getElementById('qNav').style.display=cur>0?'flex':'none';
+  busy=false;
+}
+
+function pick(i){
+  if(busy)return; // prevent double-click
+  busy=true;
+  ans[cur]=i;
+  document.querySelectorAll('.op').forEach((b,idx)=>b.classList.toggle('pk',idx===i));
+  setTimeout(()=>{
+    if(cur<Q.length-1){cur++;renderQ()}
+    else showLoading();
+  },400);
+}
+
+function prevQ(){if(cur>0){cur--;renderQ()}}
+
+// ═══ LOADING ═══
+function showLoading(){navTo('pgLoad');setTimeout(calcResult,2000)}
+
+// ═══ CALC ═══
+function calcResult(){
+  const sc={purple:0,blue:0,pink:0,gold:0,green:0,red:0,silver:0,orange:0,aurora:0};
+  Q.forEach((q,qi)=>{const ai=ans[qi];if(ai!==undefined){const c=q.o[ai].c;for(const k in c)sc[k]=(sc[k]||0)+c[k]}});
+  let mk='purple',mv=0;for(const k in sc)if(sc[k]>mv){mv=sc[k];mk=k}
+  const total=Object.values(sc).reduce((a,b)=>a+b,1);
+  const sorted=Object.entries(sc).sort((a,b)=>b[1]-a[1]);
+  saveHist(mk,sc);
+  renderResult(mk,sc,sorted,total);
+  navTo('pgResult');
+}
+
+// ═══ RENDER RESULT ═══
+function renderResult(key,sc,sorted,total){
+  const r=CR[key];
+  const top5=sorted.slice(0,5);
+  const topPct=Math.round(sorted[0][1]/total*100);
+
+  let h=`
+  <div class="rtop">
+    <div class="rbadge">YOUR SOUL COLOR</div>
+    <h1 style="background:${r.gr};-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${r.em} ${r.name}</h1>
+    <div class="sub">${r.ti}</div>
+  </div>
+  <div class="ring-wrap"><div class="ring-box"><canvas id="ringC" width="400" height="400"></canvas>
+    <div class="ring-center"><div class="ring-emoji">${r.em}</div><div class="ring-pct" style="color:${r.co}">${topPct}%</div><div class="ring-label">${r.name}</div></div>
+  </div></div>
+
+  <div class="rc"><h3>✦ 灵魂色彩解读</h3><p>${r.desc}</p></div>
+
+  <div class="rc"><h3>✦ 色彩频谱分布</h3>
+  ${top5.map(([k,v])=>{const cr=CR[k];const pct=Math.round(v/total*100);
+    return `<div class="dg"><div class="dl"><span class="${k===key?'dlon':'dlf'}">${cr.em} ${cr.name}</span><span class="dlr">${pct}%</span></div><div class="dt"><div class="df" style="width:${pct}%;background:${cr.gr}"></div></div></div>`}).join('')}
+  </div>
+
+  <div class="rc"><h3>✦ 核心性格特质</h3><div class="tg">${r.tr.map(t=>`<div class="ti">${t}</div>`).join('')}</div></div>
+
+  <div class="rc"><h3>✦ 灵魂色彩共鸣</h3><p style="margin-bottom:12px;font-size:12px">以下色彩与你的灵魂频率最为共振：</p>
+    <div class="cpr">${r.cp.map(c=>`<div class="cp"><b>${c.n}</b><span>${c.d}</span></div>`).join('')}</div>
+  </div>
+
+  <div class="share-section">
+    <h3>✦ 长按保存分享卡片</h3>
+    <canvas id="shareCard"></canvas>
+    <div class="share-tip">💡 长按图片保存，分享给朋友一起测试吧</div>
+  </div>
+
+  <div class="racts">
+    <button class="bgo" onclick="startQuiz()">✦ 重新测试</button>
+    <button class="bgh" onclick="navTo('pgHome')">← 返回主页</button>
+  </div>
+  <footer>© 2025 Soul Spectrum · 灵魂色彩测试<div class="credit">— 测试仅供娱乐参考 —</div></footer>`;
+
+  document.getElementById('resC').innerHTML=h;
+
+  // Animate bars
+  setTimeout(()=>{document.querySelectorAll('.df').forEach(el=>{const w=el.style.width;el.style.width='0%';setTimeout(()=>el.style.width=w,50)})},400);
+
+  // Draw ring chart
+  setTimeout(()=>drawRing(sorted,total,key),500);
+
+  // Draw share card
+  setTimeout(()=>drawShareCard(key,r,topPct,sorted,total),600);
+}
+
+// ═══ RING CHART ═══
+function drawRing(sorted,total,activeKey){
+  const cv=document.getElementById('ringC');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const W=400,cx=W/2,cy=W/2,R=155,r=105;
+  ctx.clearRect(0,0,W,W);
+
+  let angle=-Math.PI/2;
+  const colorMap={purple:'#8B5CF6',blue:'#3B82F6',pink:'#EC4899',gold:'#F59E0B',green:'#10B981',red:'#EF4444',silver:'#A1A1AA',orange:'#FB923C',aurora:'#A78BFA'};
+
+  sorted.forEach(([k,v])=>{
+    const slice=(v/total)*Math.PI*2;
+    ctx.beginPath();ctx.arc(cx,cy,R,angle,angle+slice);ctx.arc(cx,cy,r,angle+slice,angle,true);ctx.closePath();
+    ctx.fillStyle=k===activeKey?colorMap[k]:(colorMap[k]+'40');
+    ctx.fill();
+    if(k===activeKey){ctx.shadowColor=colorMap[k];ctx.shadowBlur=20;ctx.fill();ctx.shadowBlur=0}
+    angle+=slice;
+  });
+}
+
+// ═══ SHARE CARD (Canvas) ═══
+function drawShareCard(key,r,topPct,sorted,total){
+  const cv=document.getElementById('shareCard');if(!cv)return;
+  const W=840,H=1120;cv.width=W;cv.height=H;
+  cv.style.width='100%';cv.style.maxWidth='420px';
+  const ctx=cv.getContext('2d');
+
+  // BG
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#0c0818');bg.addColorStop(.5,'#120e24');bg.addColorStop(1,'#0c0818');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  // Stars
+  for(let i=0;i<80;i++){
+    ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H,Math.random()*1.5+.3,0,Math.PI*2);
+    ctx.fillStyle=`rgba(200,190,255,${Math.random()*.4+.1})`;ctx.fill();
+  }
+
+  // Glow circle
+  const grd=ctx.createRadialGradient(W/2,320,30,W/2,320,200);
+  grd.addColorStop(0,r.gw);grd.addColorStop(1,'transparent');
+  ctx.fillStyle=grd;ctx.fillRect(0,120,W,400);
+
+  // Color orb
+  const orbGrd=ctx.createRadialGradient(W/2-15,300,20,W/2,320,80);
+  orbGrd.addColorStop(0,r.co+'ee');orbGrd.addColorStop(1,r.co+'44');
+  ctx.beginPath();ctx.arc(W/2,320,70,0,Math.PI*2);ctx.fillStyle=orbGrd;ctx.fill();
+
+  // Orbit ring
+  ctx.beginPath();ctx.arc(W/2,320,95,0,Math.PI*2);ctx.strokeStyle=r.co+'40';ctx.lineWidth=1.5;ctx.stroke();
+
+  // Title
+  ctx.textAlign='center';
+  ctx.fillStyle='#ffffff90';ctx.font='500 24px "Noto Sans SC",sans-serif';
+  ctx.fillText('Soul Spectrum · 灵魂色彩测试',W/2,120);
+
+  // Emoji
+  ctx.font='56px sans-serif';ctx.fillText(r.em,W/2,340);
+
+  // Color name
+  ctx.fillStyle='#fff';ctx.font='bold 52px "Noto Sans SC",sans-serif';
+  ctx.fillText(r.name,W/2,470);
+
+  // Subtitle
+  ctx.fillStyle='#ffffffaa';ctx.font='400 26px "Noto Sans SC",sans-serif';
+  ctx.fillText(r.ti,W/2,520);
+
+  // Percentage
+  ctx.fillStyle=r.co;ctx.font='bold 72px "Noto Sans SC",sans-serif';
+  ctx.fillText(topPct+'%',W/2,620);
+  ctx.fillStyle='#ffffff60';ctx.font='400 20px "Noto Sans SC",sans-serif';
+  ctx.fillText('灵魂色彩匹配度',W/2,660);
+
+  // Traits
+  ctx.fillStyle='#ffffff40';ctx.font='400 20px "Noto Sans SC",sans-serif';
+  ctx.fillText(r.tr.join(' · '),W/2,720);
+
+  // Top 3 bars
+  const top3=sorted.slice(0,3);
+  const barY=780;
+  const colorMapHex={purple:'#8B5CF6',blue:'#3B82F6',pink:'#EC4899',gold:'#F59E0B',green:'#10B981',red:'#EF4444',silver:'#A1A1AA',orange:'#FB923C',aurora:'#A78BFA'};
+
+  top3.forEach(([k,v],i)=>{
+    const y=barY+i*50;
+    const pct=Math.round(v/total*100);
+    const cr=CR[k];
+
+    ctx.textAlign='left';ctx.fillStyle='#ffffffaa';ctx.font='400 18px "Noto Sans SC",sans-serif';
+    ctx.fillText(`${cr.em} ${cr.name}`,120,y+4);
+
+    ctx.textAlign='right';ctx.fillStyle='#ffffff80';ctx.font='400 16px "Noto Sans SC",sans-serif';
+    ctx.fillText(pct+'%',W-120,y+4);
+
+    // Bar bg
+    ctx.fillStyle='#ffffff10';
+    roundRect(ctx,120,y+14,600,8,4);ctx.fill();
+    // Bar fill
+    ctx.fillStyle=colorMapHex[k]||'#8B5CF6';
+    roundRect(ctx,120,y+14,600*(pct/100),8,4);ctx.fill();
+  });
+
+  // Footer
+  ctx.textAlign='center';ctx.fillStyle='#ffffff30';ctx.font='400 18px "Noto Sans SC",sans-serif';
+  ctx.fillText('扫码或搜索「灵魂色彩测试」一起来测',W/2,1020);
+
+  ctx.fillStyle='#ffffff18';ctx.font='400 14px "Noto Sans SC",sans-serif';
+  ctx.fillText('Soul Spectrum © 2025',W/2,1070);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+// ═══ HISTORY (with fallback) ═══
+let histStore=[];
+function getHist(){try{return JSON.parse(localStorage.getItem('soulHist')||'[]')}catch(e){return histStore}}
+function setHist(h){try{localStorage.setItem('soulHist',JSON.stringify(h))}catch(e){histStore=h}}
+
+function saveHist(key,sc){
+  const h=getHist();
+  h.unshift({key,name:CR[key].name,em:CR[key].em,ti:CR[key].ti,co:CR[key].co,date:new Date().toLocaleString('zh-CN'),sc});
+  if(h.length>20)h.length=20;setHist(h);
+}
+
+function renderHist(){
+  const h=getHist(),el=document.getElementById('hList');
+  if(!h.length){el.innerHTML=`<div class="eh"><div class="ehi">🌑</div><p>还没有测试记录<br>快去探索你的灵魂色彩吧</p></div>`;return}
+  el.innerHTML=h.map((x,i)=>`<div class="hi" onclick="replayH(${i})"><div class="hin"><h3>${x.em} ${x.name} · ${x.ti}</h3><p>${x.date}</p></div><div class="hit" style="color:${x.co};border-color:${x.co}30">${x.name}</div></div>`).join('');
+}
+
+function replayH(i){
+  const h=getHist()[i];if(!h)return;
+  const total=Object.values(h.sc).reduce((a,b)=>a+b,1);
+  const sorted=Object.entries(h.sc).sort((a,b)=>b[1]-a[1]);
+  renderResult(h.key,h.sc,sorted,total);navTo('pgResult');
+}
+
+function clearHist(){if(confirm('确定要清空所有历史记录吗？')){setHist([]);renderHist()}}
+</script>
+</body>
+</html>
